@@ -1,6 +1,6 @@
 /**
  * Flat inline SVG icon set (stroke-based, currentColor).
- * Minimal geometry, no fills — deXevel dark UI friendly.
+ * Strategic Modernism Coral: clean charcoal/ink stroke, zero retired teal gradients.
  */
 
 const PATHS = {
@@ -27,10 +27,18 @@ const PATHS = {
   clipboard: 'M8 4H5v17h14V4h-3M8 4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2M8 4a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2M9 12l2 2 4-4',
   eye: 'M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Zm10 2.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z',
   scale: 'M12 3v18M5 21h14M7 6l-4 7a3.5 3.5 0 0 0 8 0L7 6Zm10 0-4 7a3.5 3.5 0 0 0 8 0l-4-7ZM5 6h14',
+  wrench: 'M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.7-3.7a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9l-3.7 3.7Z',
+  key: 'M7.5 14a4.5 4.5 0 1 1 4.2-6H21v3h-2v2h-2v-2h-5.3a4.5 4.5 0 0 1-4.2 3Z',
 };
 
-/** automationId → icon name */
 const AUTOMATION_ICONS = {
+  'prop-compliance-chase': 'shield',
+  'prop-repairs-quotes': 'wrench',
+  'prop-owner-digest-reviews': 'chart',
+  'prop-enquiry-router': 'mail',
+  'prop-movein-gate': 'key',
+  'prop-arrears-monitor': 'scale',
+  'prop-missed-call-recovery': 'phone',
   'crm-pipeline': 'funnel',
   'followup-automation': 'refresh',
   'lead-capture': 'target',
@@ -58,8 +66,15 @@ const AUTOMATION_ICONS = {
   'scope-creep-guard': 'scale',
 };
 
-/** workflow node id → icon name */
 const NODE_ICONS = {
+  enquiry: 'mail',
+  appraisal: 'phone',
+  compliance: 'shield',
+  'move-in': 'key',
+  repairs: 'wrench',
+  quotes: 'doc',
+  arrears: 'scale',
+  'owner-digest': 'chart',
   lead: 'target',
   capture: 'phone',
   speed: 'bolt',
@@ -88,35 +103,26 @@ const NODE_ICONS = {
   reactivate: 'refresh',
   placement: 'star',
   'counter-offer': 'shield',
-  compliance: 'clipboard',
   scope: 'scale',
   churn: 'alert',
   deliver: 'gear',
 };
 
-export function iconSvg(name) {
+export function iconSvg(name, size = 18) {
   const d = PATHS[name] || PATHS.bolt;
-  return `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
 }
 
-/**
- * deXevel gradient-stroke icon (matches main site iconography).
- * Teal → green gradient stroke, heavier weight — used for feature tiles.
- */
-export function gradientIconSvg(name, id = 'dxg') {
-  const d = PATHS[name] || PATHS.bolt;
-  return `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="url(#${id})" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><defs><linearGradient id="${id}" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse"><stop stop-color="#00CAB1"/><stop offset="1" stop-color="#0FDB7E"/></linearGradient></defs><path d="${d}"/></svg>`;
+export function gradientIconSvg(name) {
+  return iconSvg(name, 22);
 }
 
-let __gradSeq = 0;
 export function automationIconGradient(automationId) {
-  __gradSeq += 1;
-  return gradientIconSvg(AUTOMATION_ICONS[automationId] || 'bolt', `dxg-a-${__gradSeq}`);
+  return iconSvg(AUTOMATION_ICONS[automationId] || 'bolt', 22);
 }
 
 export function nodeIconGradient(nodeId) {
-  __gradSeq += 1;
-  return gradientIconSvg(NODE_ICONS[nodeId] || 'bolt', `dxg-n-${__gradSeq}`);
+  return iconSvg(NODE_ICONS[nodeId] || 'bolt', 22);
 }
 
 export function automationIcon(automationId) {
@@ -129,10 +135,10 @@ export function nodeIcon(nodeId) {
 
 export function categoryIcon(category) {
   switch (category) {
-    case 'revenue': return iconSvg('chart');
-    case 'growth': return iconSvg('users');
-    case 'ops': return iconSvg('gear');
-    case 'foundation': return iconSvg('funnel');
-    default: return iconSvg('bolt');
+    case 'revenue': return iconSvg('chart', 14);
+    case 'growth': return iconSvg('users', 14);
+    case 'ops': return iconSvg('gear', 14);
+    case 'foundation': return iconSvg('funnel', 14);
+    default: return iconSvg('bolt', 14);
   }
 }

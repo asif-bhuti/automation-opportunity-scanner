@@ -1,85 +1,140 @@
-/* Hallmark · macrostructure: Workbench continua · tone: dark-technical
- * theme: design.md-locked (deXevel main-site DNA)
- * studied-DNA: dexevel.com visual system · designed-as-app
- * pre-emit critique: P5 H4 E5 S4 R5 V4
+/* deXevel Strategic Modernism (Coral Stationery)
+ * Locked token system ported from dexevel-strategic-modernism/tokens.css
+ * Travertine paper + Warm Cotton stock + Charcoal ink + Espresso board + Pressed Coral
+ * Zero pure white, zero retired teal
  */
 
 :root {
-  /* Paper / surfaces — pure near-black (matches dexevel.com hsl(0 0% 6.3%)) */
-  --color-bg: oklch(9% 0 0);
-  --color-bg-elevated: oklch(12% 0 0);
-  --color-bg-card: #101010;
-  --color-bg-card-hover: #161616;
-  --color-surface: oklch(11% 0 0);
-  --color-paper: var(--color-bg);
-  --color-paper-2: var(--color-bg-elevated);
-  --color-paper-3: var(--color-bg-card);
+  color-scheme: light;
 
-  --color-border: #222222;
-  --color-border-strong: #333333;
-  --color-border-hover: #444444;
-  --color-rule: var(--color-border);
+  /* Surfaces (Travertine & Warm Cotton) */
+  --color-paper: #F8F4F1;
+  --color-paper-2: #F1ECE8;
+  --color-paper-3: #EAE3DD;
+  --color-desk: #F0EBE7;
+  --color-cotton: #FDFBF8;
+
+  /* Compatibility surface aliases */
+  --color-bg: var(--color-desk);
+  --color-bg-elevated: var(--color-paper-2);
+  --color-bg-card: var(--color-cotton);
+  --color-bg-card-hover: var(--color-paper);
+  --color-surface: var(--color-paper);
+
+  /* Rules & Borders */
+  --color-rule: #DCD2CA;
+  --color-rule-2: #C9BEB5;
+  --color-border: var(--color-rule);
+  --color-border-strong: var(--color-rule-2);
+  --color-border-hover: #ABA097;
+  --rule-hair: 1px;
 
   /* Ink */
-  --color-text: #ffffff;
-  --color-text-muted: oklch(65% 0 0);
-  --color-text-dim: oklch(42% 0 0);
-  --color-ink: var(--color-text);
-  --color-ink-2: var(--color-text-muted);
+  --color-ink: #1D1614;
+  --color-ink-2: #312724;
+  --color-print: #231B18;
+  --color-muted: #615955;
+  --color-text: var(--color-ink);
+  --color-text-muted: var(--color-ink-2);
+  --color-text-dim: var(--color-muted);
 
-  /* Brand accent family — deXevel teal/green/cyan */
-  --color-primary: #00CAB1;
-  --color-primary-hover: #0FDB7E;
-  --color-primary-soft: rgba(0, 202, 177, 0.15);
-  --color-accent: #56C0DB;
-  --color-accent-soft: rgba(86, 192, 219, 0.15);
-  --color-core: #0FDB7E;
-  --color-enhance: var(--color-accent);
-  --color-gap: #ff8f6b;
-  --color-warning: oklch(82% 0.14 85);
-  --color-warning-soft: oklch(82% 0.14 85 / 0.14);
-  --color-danger: oklch(68% 0.16 15);
-  --color-danger-soft: oklch(68% 0.16 15 / 0.14);
-  --color-focus: var(--color-primary);
-  --color-on-primary: #0a0a0a;
-  --color-header-bg: rgba(10, 10, 10, 0.92);
+  /* Espresso Dark Board (primary CTA, ticker, contrast surfaces) */
+  --color-board: #1F1917;
+  --color-espresso: #171210;
+  --color-board-type: #F7F3EE;
+  --color-board-muted: #C2B8B0;
+  --color-board-rule: #3B322E;
 
-  /* Glass morphism overlays — from dexevel.com */
-  --overlay-bg-start: rgba(0, 202, 177, 0.2);
-  --overlay-bg-end: rgba(15, 219, 126, 0.2);
-  --overlay-accent-start: rgba(0, 202, 177, 0.2);
-  --overlay-accent-end: rgba(86, 192, 219, 0.2);
+  /* Pressed Coral (strictly reserved for X mark, stamps, focus, bottleneck flags) */
+  --color-paid: #BA4A34;
+  --color-accent: oklch(74% 0.125 30);
+  --color-accent-ink: var(--color-ink);
+  --color-accent-2: #A63C27;
+  --color-focus: #A63C27;
 
-  /* Hex bridges for SVG stop-colors & places that can't take oklch vars mid-attr */
-  --hex-primary: #00cab1;
-  --hex-core: #0fdb7e;
-  --hex-accent: #56c0db;
-  --hex-gap: #ff8f6b;
-  --hex-canvas: #0a0a0a;
+  /* Functional semantic accents (high-contrast on light paper) */
+  --color-primary: var(--color-board);
+  --color-primary-hover: #2E2623;
+  --color-primary-soft: rgba(31, 25, 23, 0.06);
+  --color-on-primary: var(--color-board-type);
+  --color-core: #2A6345;
+  --color-core-soft: rgba(42, 99, 69, 0.1);
+  --color-enhance: #365260;
+  --color-accent-soft: rgba(54, 82, 96, 0.09);
+  --color-gap: var(--color-paid);
+  --color-gap-soft: rgba(186, 74, 52, 0.1);
+  --color-warning: #844F14;
+  --color-warning-soft: rgba(132, 79, 20, 0.09);
+  --color-danger: #A63624;
+  --color-danger-soft: rgba(166, 54, 36, 0.09);
+  --color-success: #2A6345;
+  --color-error: #A63624;
 
-  /* Type — deXevel main-site fonts */
-  --font-display: "Darker Grotesque", ui-sans-serif, system-ui, sans-serif;
-  --font-body: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  /* Letterpress textures & depth */
+  --tex-cotton: url("./assets/cotton.svg");
+  --tex-desk: url("./assets/felt.svg");
+  --shade: 32% 0.03 50;
+  --lit: 98.8% 0.0045 80;
+  --deep: 7% 0.01 40;
+  --edge-stock:
+    inset 0 1px 0 rgba(253, 251, 248, 0.92),
+    inset 0 -1px 0 rgba(60, 45, 35, 0.07),
+    0 0 0 0.5px rgba(60, 45, 35, 0.22),
+    0 1px 0 rgba(60, 45, 35, 0.12);
+  --cast-stock: 6px 5px 10px -6px rgba(60, 45, 35, 0.28);
+  --cast-stock-lift: 12px 10px 18px -8px rgba(60, 45, 35, 0.32);
+  --cast-deep: 12px 10px 22px -8px rgba(23, 18, 16, 0.4);
+  --press-groove:
+    inset 1px 1.5px 2px rgba(60, 45, 35, 0.16),
+    inset -1px -1px 0 rgba(253, 251, 248, 0.9),
+    0 0 0 0.5px rgba(60, 45, 35, 0.2);
+
+  /* Typography */
+  --font-display: "Fraunces", Georgia, serif;
+  --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-sans: var(--font-body);
-  --font-mono: ui-monospace, "Cascadia Code", Menlo, Consolas, monospace;
+  --font-outlier: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-mono: var(--font-outlier);
 
-  --fs-xs: 0.75rem;
+  --tracking-display: -0.03em;
+  --display-weight: 700;
+
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.1875rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.953rem;
+  --text-3xl: 2.441rem;
+  --text-display: clamp(2.35rem, 4.4vw + 0.5rem, 3.85rem);
+  --text-display-s: clamp(1.55rem, 2.5vw + 0.5rem, 2.25rem);
+  --text-lead: clamp(1.0625rem, 0.35vw + 0.95rem, 1.25rem);
+
+  --fs-xs: 0.8125rem;
   --fs-sm: 0.875rem;
   --fs-base: 1rem;
-  --fs-md: 1.125rem;
-  --fs-lg: 1.25rem;
-  --fs-xl: 1.5rem;
-  --fs-2xl: 1.875rem;
+  --fs-md: 1.0625rem;
+  --fs-lg: 1.2rem;
+  --fs-xl: 1.45rem;
+  --fs-2xl: 1.85rem;
   --fs-3xl: 2.25rem;
   --fs-4xl: 2.75rem;
-  --text-display: clamp(2rem, 4.5vw, 3.25rem);
-  --text-display-s: clamp(1.5rem, 3vw, 2.25rem);
 
-  --lh-tight: 1.15;
-  --lh-snug: 1.35;
-  --lh-normal: 1.6;
+  --lh-tight: 1.08;
+  --lh-snug: 1.38;
+  --lh-normal: 1.58;
 
-  /* 4pt scale */
+  /* Spacing scale */
+  --space-3xs: 2px;
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
@@ -91,41 +146,34 @@
   --space-12: 3rem;
   --space-16: 4rem;
   --space-20: 5rem;
-  --space-3xs: var(--space-1);
-  --space-2xs: var(--space-2);
-  --space-xs: var(--space-3);
-  --space-sm: var(--space-4);
-  --space-md: var(--space-6);
-  --space-lg: var(--space-8);
-  --space-xl: var(--space-12);
-  --space-2xl: var(--space-16);
-  --space-3xl: var(--space-20);
 
+  /* Radii & Shadows */
   --radius-sm: 4px;
+  --radius-input: 6px;
   --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-stock: 8px;
+  --radius-card: 8px;
+  --radius-lg: 10px;
+  --radius-pill: 999px;
   --radius-full: 999px;
-  --radius-card: var(--radius-lg);
-  --radius-pill: var(--radius-full);
-  --radius-input: var(--radius-md);
+  --shadow-card: 0 1px 2px rgba(40, 30, 24, 0.06);
 
-  --shadow-sm: 0 1px 2px oklch(0% 0 0 / 0.28);
-  --shadow-md: 0 10px 28px oklch(0% 0 0 / 0.32);
-  --shadow-lg: 0 18px 44px oklch(0% 0 0 / 0.38);
-  /* No coloured glow token — elevation via lightness only */
+  /* Layout & Layers */
+  --container: 1160px;
+  --header-h: 72px;
+  --z-base: 1;
+  --z-raised: 10;
+  --z-sticky: 200;
+  --z-sticky-nav: 300;
 
-  --container: 1120px;
-  --header-h: 64px;
-
+  /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
-  --ease: var(--ease-out);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
   --dur-fast: 120ms;
-  --dur-med: 200ms;
-  --dur-slow: 400ms;
-  --dur-short: var(--dur-med);
-  --dur-score: 800ms;
-  --dur-gauge: 900ms;
+  --dur-short: 220ms;
+  --dur-med: 220ms;
+  --dur-slow: 420ms;
+  --dur-long: 420ms;
 }

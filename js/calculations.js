@@ -1,6 +1,7 @@
 /**
- * Revenue leak + time-cost calculations.
- * Currency resolved from region answers.
+ * Revenue leak + time-cost calculations (v4).
+ * Currency resolved from region answers (GBP, AUD A$, EUR, NZD NZ$).
+ * Includes door-based and PM-hour economics for Property Management.
  */
 
 import { getIndustry } from './data/industries.js';
@@ -10,10 +11,39 @@ import { resolveNumericAnswers } from './data/questions.js';
 const WEEKS_PER_YEAR = 48; // working weeks after leave buffer
 const CALENDAR_WEEKS = 52;
 
+const REGION_WAGE_MULT = {
+  uk: 1.0,
+  au: 1.6, // AU PM salaries ~A$80k-A$95k vs UK ~£33k
+  ie: 1.15,
+  nz: 1.45,
+  other: 1.0,
+};
+
 /** Resolve display currency from answers. */
 export function currencyForAnswers(rawAnswers) {
   const region = getRegion((rawAnswers || {}).region || 'uk');
   return { currency: region.currency, locale: region.locale, region: region.id };
+}
+
+function estimateManagedDoors(a, industry) {
+  if (typeof a.managedDoorsNumeric === 'number' && a.managedDoorsNumeric > 0) {
+    return a.managedDoorsNumeric;
+  }
+  if (a.industry !== 'property') return 0;
+  switch (a.employees) {
+    case '1':
+      return 45;
+    case '2-5':
+      return 110;
+    case '6-15':
+      return 220;
+    case '16-50':
+      return 420;
+    case '51+':
+      return 650;
+    default:
+      return industry.defaultManagedDoors || 175;
+  }
 }
 
 /**
@@ -23,6 +53,8 @@ export function currencyForAnswers(rawAnswers) {
 export function calculateRevenueLeak(rawAnswers) {
   const a = resolveNumericAnswers(rawAnswers || {});
   const industry = getIndustry(a.industry || 'general');
+  const isProperty = industry.id === 'property';
+  const cur = currencyForAnswers(a);
 
   const monthlyLeads = pickNumber(a.monthlyLeadsNumeric, 20);
   const conversionRate = pickNumber(
@@ -32,29 +64,39 @@ export function calculateRevenueLeak(rawAnswers) {
   const avgDeal = pickNumber(a.avgDealNumeric, industry.defaultDealValue);
   const lostLeadsPct = pickNumber(a.lostLeadsPctNumeric, 0.35);
   const adminHours = pickNumber(a.adminHoursNumeric, 10);
-  const hourlyWage = industry.hourlyWage;
+  const wageMult = isProperty ? (REGION_WAGE_MULT[cur.region] || 1.0) : 1.0;
+  const hourlyWage = Math.round(industry.hourlyWage * wageMult);
+  const managedDoors = estimateManagedDoors(a, industry);
 
-  // Direct leak: leads that go cold × natural conversion × deal value
+  // Direct leak: stalled enquiries / cold leads x conversion x fee value
   const monthlyLostLeads = monthlyLeads * lostLeadsPct;
   const monthlyRevenueLeak = monthlyLostLeads * conversionRate * avgDeal;
   const annualRevenueLeak = monthlyRevenueLeak * 12;
 
-  // Follow-up leakage multiplier when follow-up is weak
+  // Follow-up & quote-approval leakage
   const followupFactor = followupMultiplier(a.followup);
   const followupLeakMonthly = monthlyLeads * conversionRate * avgDeal * followupFactor * 0.15;
   const annualFollowupLeak = followupLeakMonthly * 12;
 
-  // Response-time leakage (Harvard/InsideSales style: slow response kills conversion)
+  // Response-time leakage
   const responseFactor = responseMultiplier(a.responseTime);
   const responseLeakMonthly = monthlyLeads * conversionRate * avgDeal * responseFactor * 0.12;
   const annualResponseLeak = responseLeakMonthly * 12;
 
-  // Referral leakage — opportunity cost of no system
+  // Referral & retention leakage
   const referralFactor = referralMultiplier(a.referrals);
   const annualReferralLeak = monthlyLeads * conversionRate * avgDeal * 12 * referralFactor * 0.08;
 
-  // Admin labour cost
-  const annualAdminCost = adminHours * hourlyWage * WEEKS_PER_YEAR;
+  // Admin labour cost (for property, scales transparently on weekly PM/coordinator hours;
+  // adds a modest door-load factor when portfolios exceed 250 doors and admin is high)
+  const doorOverheadHours =
+    isProperty && managedDoors >= 250 && (a.crm === 'spreadsheet' || a.crm === 'none')
+      ? Math.round((managedDoors / 100) * 1.5)
+      : 0;
+  const effectiveAdminHours = adminHours + doorOverheadHours;
+  const annualAdminCost = effectiveAdminHours * hourlyWage * WEEKS_PER_YEAR;
+  const pmHoursPer100Doors =
+    isProperty && managedDoors > 0 ? round((effectiveAdminHours / managedDoors) * 100, 1) : 0;
 
   // Database reactivation potential
   const dbContacts = databaseSize(a.database);
@@ -62,42 +104,45 @@ export function calculateRevenueLeak(rawAnswers) {
   const annualReactivationValue =
     dbContacts * reactivationRate * conversionRate * avgDeal;
 
-  const totalAnnualLeak = roundMoney(
-    annualRevenueLeak +
-      annualFollowupLeak +
-      annualResponseLeak +
-      annualReferralLeak +
-      annualAdminCost
-  );
+  const roundedRevenueLeak = roundMoney(annualRevenueLeak);
+  const roundedFollowupLeak = roundMoney(annualFollowupLeak);
+  const roundedResponseLeak = roundMoney(annualResponseLeak);
+  const roundedReferralLeak = roundMoney(annualReferralLeak);
+  const roundedAdminCost = roundMoney(annualAdminCost);
 
-  const estimatedAnnualRevenue = roundMoney(monthlyLeads * conversionRate * avgDeal * 12);
+  const totalAnnualLeak =
+    roundedRevenueLeak +
+    roundedFollowupLeak +
+    roundedResponseLeak +
+    roundedReferralLeak +
+    roundedAdminCost;
+
+  const estimatedAnnualRevenue = isProperty && managedDoors > 0
+    ? roundMoney(Math.max(managedDoors * avgDeal, monthlyLeads * conversionRate * avgDeal * 12))
+    : roundMoney(monthlyLeads * conversionRate * avgDeal * 12);
+
+  const labels = isProperty
+    ? {
+        'lost-leads': 'Off-portal repairs & unworked enquiries',
+        followup: 'Stalled quotes & landlord chasing',
+        response: 'Slow portal & valuation replies',
+        referrals: 'Untapped landlord retention & referrals',
+        admin: 'Cert chasing, re-keying & PM admin',
+      }
+    : {
+        'lost-leads': 'Cold / unworked leads',
+        followup: 'Follow-up leakage',
+        response: 'Slow response leakage',
+        referrals: 'Missing referral channel',
+        admin: 'Repetitive admin labour',
+      };
 
   const categories = [
-    {
-      id: 'lost-leads',
-      label: 'Cold / unworked leads',
-      annual: roundMoney(annualRevenueLeak),
-    },
-    {
-      id: 'followup',
-      label: 'Follow-up leakage',
-      annual: roundMoney(annualFollowupLeak),
-    },
-    {
-      id: 'response',
-      label: 'Slow response leakage',
-      annual: roundMoney(annualResponseLeak),
-    },
-    {
-      id: 'referrals',
-      label: 'Missing referral channel',
-      annual: roundMoney(annualReferralLeak),
-    },
-    {
-      id: 'admin',
-      label: 'Repetitive admin labour',
-      annual: roundMoney(annualAdminCost),
-    },
+    { id: 'lost-leads', label: labels['lost-leads'], annual: roundMoney(annualRevenueLeak) },
+    { id: 'followup', label: labels.followup, annual: roundMoney(annualFollowupLeak) },
+    { id: 'response', label: labels.response, annual: roundMoney(annualResponseLeak) },
+    { id: 'referrals', label: labels.referrals, annual: roundMoney(annualReferralLeak) },
+    { id: 'admin', label: labels.admin, annual: roundMoney(annualAdminCost) },
   ]
     .map((cat) => ({
       ...cat,
@@ -113,18 +158,23 @@ export function calculateRevenueLeak(rawAnswers) {
     avgDeal,
     estimatedAnnualRevenue,
     hourlyWage,
+    isProperty,
+    managedDoors,
+    effectiveAdminHours,
   });
 
   return {
-    currency: currencyForAnswers(a).currency,
-    locale: currencyForAnswers(a).locale,
-    region: currencyForAnswers(a).region,
+    currency: cur.currency,
+    locale: cur.locale,
+    region: cur.region,
     monthlyLeads,
     conversionRate,
     avgDeal,
     lostLeadsPct,
-    adminHours,
+    adminHours: effectiveAdminHours,
     hourlyWage,
+    managedDoors,
+    pmHoursPer100Doors,
     estimatedAnnualRevenue,
     monthlyLostLeads: round(monthlyLostLeads, 1),
     monthlyRevenueLeak: roundMoney(monthlyRevenueLeak),
@@ -141,13 +191,13 @@ export function calculateRevenueLeak(rawAnswers) {
     recoverableAnnual,
     categories,
     anchors,
-    hoursSavedPotential: round(adminHours * 0.55 + 4, 1),
+    hoursSavedPotential: round(effectiveAdminHours * 0.55 + 4, 1),
   };
 }
 
 /**
  * Real-world translations for stake, not just stats.
- * Pick the most dramatic 2–3 anchors by magnitude of the dramatic number.
+ * Pick the most concrete 2 to 3 anchors by magnitude.
  */
 export function buildAnchors({
   totalAnnualLeak = 0,
@@ -155,6 +205,9 @@ export function buildAnchors({
   avgDeal = 0,
   estimatedAnnualRevenue = 0,
   hourlyWage = 35,
+  isProperty = false,
+  managedDoors = 0,
+  effectiveAdminHours = 0,
 } = {}) {
   const total = Math.max(0, totalAnnualLeak || 0);
   const weekly = weeklyFromAnnual(total);
@@ -173,27 +226,29 @@ export function buildAnchors({
       label: 'Weekly bleed',
       value: weekly,
       copy: (money) =>
-        `${money(total)}/year — that's ${money(weekly)} walking out every week.`,
+        `${money(total)}/year, which is roughly ${money(weekly)} draining out every week.`,
     },
     {
       id: 'hires',
       magnitude: hires * 1000,
-      label: 'Hire equivalent',
+      label: isProperty ? 'PM headcount equivalent' : 'Hire equivalent',
       value: hires,
       copy: () =>
         hires >= 1
-          ? `That's ${Math.round(hires)} full-time hire${Math.round(hires) === 1 ? '' : 's'} you could afford instead`
-          : `That's about ${hires} of a full-time hire in annual cost`,
+          ? `Equivalent to ${Math.round(hires)} full-time ${isProperty ? 'property manager' : 'hire'}${Math.round(hires) === 1 ? '' : 's'} in annual payroll.`
+          : `Equivalent to roughly ${hires} of a full-time ${isProperty ? 'coordinator' : 'hire'} in annual cost.`,
     },
     {
       id: 'deals',
       magnitude: lostDeals * (avgDeal || 1),
-      label: 'Lost deals',
+      label: isProperty ? 'Managed doors equivalent' : 'Lost deals',
       value: lostDeals,
       copy: () =>
         avgDeal > 0
-          ? `That's ${lostDeals} lost deal${lostDeals === 1 ? '' : 's'} at your average deal value`
-          : 'Lost deal equivalent unavailable without an average deal size',
+          ? isProperty
+            ? `Equivalent to the annual management fees from ${lostDeals} managed ${lostDeals === 1 ? 'door' : 'doors'}${managedDoors ? ` across a ~${managedDoors}-door rent roll` : ''}.`
+            : `Equivalent to ${lostDeals} lost ${lostDeals === 1 ? 'deal' : 'deals'} at your average deal value.`
+          : 'Deal equivalent unavailable without an average fee value.',
     },
     {
       id: 'revenue-pct',
@@ -202,8 +257,8 @@ export function buildAnchors({
       value: revenuePct,
       copy: () =>
         estimatedAnnualRevenue > 0
-          ? `That's ${revenuePct}% of your estimated annual revenue`
-          : 'Revenue share unavailable without enough volume inputs',
+          ? `Roughly ${revenuePct}% of your estimated annual ${isProperty ? 'management fee base' : 'revenue'}.`
+          : 'Revenue share unavailable without enough volume inputs.',
     },
     {
       id: 'recoverable-weekly',
@@ -211,11 +266,22 @@ export function buildAnchors({
       label: 'Recoverable weekly',
       value: weeklyFromAnnual(recoverableAnnual),
       copy: (money) =>
-        `${money(recoverableAnnual)} recoverable — roughly ${money(weeklyFromAnnual(recoverableAnnual))} every week if you close the gaps.`,
+        `${money(recoverableAnnual)}/year recoverable, around ${money(weeklyFromAnnual(recoverableAnnual))} every week once the top handoffs are wired.`,
     },
   ].filter((a) => a.value > 0);
 
-  // Always keep weekly; then pick top remaining by magnitude
+  if (isProperty && managedDoors > 0 && effectiveAdminHours > 0) {
+    const hrsPer100 = round((effectiveAdminHours / managedDoors) * 100, 1);
+    pool.push({
+      id: 'pm-hours-doors',
+      magnitude: hrsPer100 * 5000,
+      label: 'PM admin load',
+      value: hrsPer100,
+      copy: () =>
+        `${effectiveAdminHours} hrs/week of manual chasing equals ~${hrsPer100} admin hours per 100 managed doors each week.`,
+    });
+  }
+
   const weeklyAnchor = pool.find((a) => a.id === 'weekly');
   const others = pool
     .filter((a) => a.id !== 'weekly')
@@ -294,7 +360,6 @@ function databaseSize(db) {
 }
 
 function estimateRecoverable(a) {
-  // Conservative: 35–55% of leak is recoverable with automation in 90 days
   let base = 0.4;
   if (a.followup === 'none' || a.followup === 'manual') base += 0.08;
   if (a.crm === 'none' || a.crm === 'spreadsheet') base += 0.05;
@@ -313,19 +378,31 @@ function roundMoney(n) {
 
 /**
  * Format money for display in the prospect's currency.
+ * Uses explicit A$ for AUD and NZ$ for NZD so dollar amounts are unambiguous.
  * @param {number} n
- * @param {string} currency  ISO 4217, e.g. 'GBP' | 'EUR' | 'NZD'
+ * @param {string} currency  ISO 4217: 'GBP' | 'AUD' | 'EUR' | 'NZD'
  * @param {string} [locale]
  */
 export function formatMoney(n, currency = 'GBP', locale) {
-  const loc = locale || (currency === 'EUR' ? 'en-IE' : currency === 'NZD' ? 'en-NZ' : 'en-GB');
+  const value = Math.round(n || 0);
+  const absFormatted = (loc) => new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Math.abs(value));
+  const sign = value < 0 ? '-' : '';
+
+  if (currency === 'AUD') {
+    return `${sign}A$${absFormatted(locale || 'en-AU')}`;
+  }
+  if (currency === 'NZD') {
+    return `${sign}NZ$${absFormatted(locale || 'en-NZ')}`;
+  }
+
+  const loc = locale || (currency === 'EUR' ? 'en-IE' : 'en-GB');
   try {
     return new Intl.NumberFormat(loc, {
       style: 'currency',
       currency,
       maximumFractionDigits: 0,
-    }).format(n || 0);
+    }).format(value);
   } catch {
-    return `${Math.round(n || 0).toLocaleString('en-GB')} ${currency}`;
+    return `${sign}${absFormatted('en-GB')} ${currency}`;
   }
 }

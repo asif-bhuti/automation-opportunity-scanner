@@ -1,81 +1,32 @@
-# Automation Opportunity Scanner — deXevel (v3)
+# Operations Leak Scanner (v4) - deXevel
 
-Interactive lead magnet. Puts a euro/pound figure on the revenue a business leaks to manual process. Solar, recruitment, and marketing-agency specific. Client-side only, £0 cost, no backend, no LLM.
+Free 3-minute, client-side operations diagnostic built for Property Management & Letting Agencies across the UK, Australia, Ireland, and New Zealand (with recruitment, marketing, solar, and general service verticals retained for existing URL links).
 
-**Live v1:** `https://dexevel.com/tools/automation-scanner/`
-**This project:** v3 — pre-filled reports, New Game+ what-if, pipeline-stall visualizer, internal email draft.
+**Live URL:** `https://www.dexevel.co/`
+**Design System:** deXevel Strategic Modernism Coral (Travertine paper, Cotton stationery cards, Charcoal ink, Espresso board controls, Pressed Coral stamps and X mark; Fraunces + Plus Jakarta Sans + JetBrains Mono).
 
-## Architecture
+## What Changed in v4
 
-Built on the proven v1 engine (51 tests carried forward). v3 adds four new modules on top, all pure HTML/CSS/JS.
+- **Strategic Modernism Coral Rebrand:** Replaced retired dark teal and pure white with locked Travertine/Cotton tokens, letterpress surfaces, Fraunces/Plus Jakarta Sans/JetBrains Mono fonts, `dexevel-x.svg` wordmark, and matching Espresso/Coral PDF exports.
+- **Property Management & Letting Agencies (Default Vertical):** Added `property` as the default vertical with door-based / PM-hour economics, Australia (`au`, `AUD A$`) alongside UK (`GBP`), Ireland (`EUR`), New Zealand (`NZD`), dynamic currency labels, franchise vs independent framing, and letting software stack options (Alto, Reapit, Fixflo, PropertyMe, Console Cloud, Property Tree, InspectRealEstate / Snug / 2Apply, Tapi / Kolmeo, Goodlord, Spreadsheets + Outlook / M365).
+- **Verified 2026 Regional Rules & Stack Kill-Rules:** UK 15 Dec 2026 England PRS Database (£7,000 to £40,000 Section 82 fines) + Homes Act 2018 / HHSRS Cat 1 damp liability, Ireland 14 Sep 2026 RTB 7-day rule (€15k + €15k), AU NSW A$110k/A$55k + VIC/QLD rules, NZ mandatory 2026 Healthy Homes, shadow-PMS reality, and automatic suppression of redundant modules when an office already runs InspectRealEstate/Snug/2Apply, Goodlord, or Tapi/Kolmeo.
+- **Five Copy-Paste Templates:** Cert chase sequence, off-portal repair intake checklist, one-tap owner quote approval chase, month-end owner digest & uniform CMA-compliant review check-in, and viewing pre-qualification reply.
+- **Pre-Filled Quick Links:** Supports `?industry=property&region=uk&auto=1` (and `au`, `ie`, `nz`) to jump straight to a pre-filled report with an "Edit answers" button.
 
-### v1 engine (unchanged, carried forward)
-
-| File | Role |
-|------|------|
-| `js/scoring.js` | 18 gap rules, 0–100 maturity/opportunity score, 4 bands |
-| `js/calculations.js` | 5-component revenue-leak model, currency-localised |
-| `js/engine.js` | 25-automation library, trigger-based priority scoring, roadmap |
-| `js/workflow.js` | Node/edge workflow diagram per industry |
-| `js/report.js` | Orchestrator tying all engines together |
-| `js/pdf.js` | Branded jsPDF generator |
-| `js/lead-capture.js` | Web3Forms soft gate |
-| `js/validation.js` | Wizard step validation |
-| `js/icons.js` | SVG icon library |
-| `js/data/*.js` | Questions, industries, automations, insights, free-fixes |
-
-### v3 new modules
-
-| File | Feature | Lines |
-|------|---------|-------|
-| `js/urlparams.js` | §2.1 Pre-filled reports via URL params — parses DM-friendly vocab, translates to v1 internal keys, auto-generates report when `auto=1` | ~240 |
-| `js/whatif.js` | §2.2 New Game+ what-if — clones answers, applies gap fixes, re-runs engine, diffs deltas; progressive disclosure (#1, #1+#2, #1+#2+#3, fully optimised) | ~160 |
-| `js/pipeline-stall.js` | §2.3 Pipeline-stall visualizer — 5-stage per-industry pipeline, throughput from answers, bottleneck detection, animated token flow with reduced-motion fallback | ~310 |
-| `js/email-draft.js` | §2.4 Internal email draft — first-person template the prospect copies to their MD/partner, clipboard API with fallback | ~150 |
-
-### UI
-
-| File | Role |
-|------|------|
-| `index.html` | Shell: N5 floating pill nav, ticker, pre-fill banner, hero, wizard mount, report mount, climax CTA, Ft2 footer |
-| `app.css` | Hallmark-designed within locked `design.md` tokens — dark teal-tinted, Space Grotesk + IBM Plex |
-| `tokens.css` | Locked design token system (OKLCH palette, 4pt spacing, easings) |
-| `js/app.js` | Orchestrator: URL param init, wizard state, ticker, report rendering |
-| `js/ui.js` | DOM rendering: gauge, alerts, leak breakdown, opportunities, roadmap, pipeline, what-if, email draft, CTA |
-
-## The "I ran your numbers" play (v3 §2.1)
-
-Send a personalised link in a DM:
-
-```
-https://dexevel.com/tools/automation-scanner/?industry=solar&region=IE&employees=12&monthlyLeads=80&crm=spreadsheet&followup=manual&auto=1
-```
-
-The prospect sees a complete report before answering a single question. A banner says "Pre-filled from your business profile — adjust to refine" with an "Edit answers" button.
-
-**Minimum for auto-generate:** `industry` + `monthlyLeads` + `avgDeal`. Missing answers are filled with industry defaults.
-
-## Tests
+## Run Tests
 
 ```bash
 node --test test/*.test.js
 ```
 
-**88 tests, 0 failures.** 49 carried forward from v1 + 39 new v3 tests.
-
-## Run locally
+## Run Locally
 
 ```bash
 npx serve -l 4173 .
 ```
 
-## Design system
-
-Locked in `design.md` — dark teal-tinted near-black paper, Space Grotesk display, IBM Plex Sans body, IBM Plex Mono labels. Workbench macrostructure family. N5 floating pill nav, Ft2 inline footer. Accent footprint ≤5%. No decorative animations. Reduced-motion respected everywhere.
-
 ## Constraints
 
-- £0 marginal cost — static hosting, no server, no paid API
-- No LLM/AI call inside the tool
-- Client-side only, deterministic
-- All v1 tests still pass
+- Zero backend, zero AI calls inside the tool, £0 marginal cost.
+- On-screen report is 100% free with no signup; soft Web3Forms gate on optional PDF download only (`data-web3forms-key` on `<body>`).
+- Clean copy: zero em dashes, zero exclamation marks, zero banned buzzwords, zero invented proof.

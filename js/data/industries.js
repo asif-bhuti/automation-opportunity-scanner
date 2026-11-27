@@ -1,9 +1,54 @@
 /**
  * Industry definitions, pain points, KPIs, and default deal economics.
- * Used by scoring, revenue calculations, and recommendation engines.
+ * Property Management & Letting Agencies is the first/default vertical (v4),
+ * while recruitment, marketing, solar, and general remain intact for URL params.
  */
 
 export const INDUSTRIES = {
+  property: {
+    id: 'property',
+    name: 'Property Management & Letting Agencies',
+    shortName: 'Property Management',
+    slug: 'property',
+    tagline: 'Stop chasing safety certs, off-portal repairs, and stalled landlord quotes.',
+    description:
+      'Draft-first operations workflows built inside your own accounts for letting and property management agencies in the UK, Australia, Ireland, and New Zealand.',
+    defaultDealValue: 1800,
+    defaultConversionRate: 0.25,
+    hourlyWage: 28,
+    defaultManagedDoors: 175,
+    leadSources: [
+      'Property portals (Rightmove, Zoopla, Daft, REA, Domain)',
+      'Landlord referrals',
+      'Inbound website & phone',
+      'Past appraisals & landlords',
+      'Sales-to-lettings handoff',
+      'Mix of the above',
+    ],
+    painPoints: [
+      'Gas Safety, EICR, and safety certs chased across spreadsheets',
+      'Tenants messaging repairs on WhatsApp and email outside the repair portal',
+      'Contractor quotes sitting days waiting on landlord sign-off',
+      'Month-end owner reports eating Friday afternoons',
+      'Daily work scattered across Outlook, Excel, and manual re-keying',
+    ],
+    kpis: [
+      'Compliance cert coverage',
+      'Landlord quote approval time',
+      'PM hours per 100 doors',
+      'Portal enquiry response time',
+      'Landlord retention rate',
+    ],
+    modules: [
+      'prop-compliance-chase',
+      'prop-repairs-quotes',
+      'prop-owner-digest-reviews',
+      'prop-enquiry-router',
+      'prop-movein-gate',
+      'prop-arrears-monitor',
+      'prop-missed-call-recovery',
+    ],
+  },
   recruitment: {
     id: 'recruitment',
     name: 'Recruitment & Staffing',
@@ -54,9 +99,9 @@ export const INDUSTRIES = {
     name: 'Marketing Agencies',
     shortName: 'Marketing',
     slug: 'marketing',
-    tagline: 'Win more retainers. Onboard faster. Upsell on autopilot.',
+    tagline: 'Win more retainers. Onboard faster. Expand accounts on schedule.',
     description:
-      'Automation for agencies drowning in proposals, reporting, and client onboarding busywork.',
+      'Automation for agencies buried in proposals, reporting, and client onboarding admin.',
     defaultDealValue: 2500,
     defaultConversionRate: 0.18,
     hourlyWage: 45,
@@ -72,7 +117,7 @@ export const INDUSTRIES = {
       'Proposals sit unanswered for weeks',
       'Onboarding is a 40-email scavenger hunt',
       'Monthly reports take a full day per client',
-      'Upsells happen only when someone remembers',
+      'Account expansions happen only when someone remembers',
       'Churn shows up as a surprise cancellation',
     ],
     kpis: [
@@ -116,7 +161,7 @@ export const INDUSTRIES = {
     painPoints: [
       'Quotes go cold after the first call',
       'Abandoned quotes never get a second touch',
-      'Site inspection booking is tennis-email',
+      'Site inspection booking is back-and-forth email',
       'Reviews only happen if the owner asks',
       'Maintenance renewals are forgotten',
     ],
@@ -145,7 +190,7 @@ export const INDUSTRIES = {
     name: 'Other / Multi-service',
     shortName: 'General',
     slug: 'general',
-    tagline: 'Find the automations your operation is missing.',
+    tagline: 'Find the handoffs your operation is losing hours to.',
     description:
       'Cross-industry baseline for service businesses that need a diagnostic before a specialised build.',
     defaultDealValue: 1500,

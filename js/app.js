@@ -1,6 +1,6 @@
-/* Hallmark · js/app.js · PRD v3
- * Orchestrates the 8-step questionnaire, live ticker, pre-filled URL params
- * (v3 §2.1), and renders the report (ui.js) + climax CTA.
+/* js/app.js (v4)
+ * Orchestrates the 8-step questionnaire, live ticker, pre-filled URL params,
+ * and renders the report (ui.js). Defaults to Property Management & UK on fresh load.
  * Deterministic, client-side, £0. No backend, no AI.
  */
 
@@ -8,13 +8,12 @@ import { QUESTIONS, STEP_META, totalSteps, getQuestionsForStep, resolveNumericAn
 import { validateStep, applicableQuestions } from './validation.js';
 import { generateReport } from './report.js';
 import { calculateRevenueLeak, formatMoney } from './calculations.js';
-import { getRegion } from './data/insights.js';
 import {
   clear, el, renderProgress, renderQuestion, renderReport, renderScanState, scrollToAssessment,
 } from './ui.js';
 import { parseUrlParams, canAutoGenerate, industryDefaults } from './urlparams.js';
 
-const STORAGE_KEY = 'aosc-v3';
+const STORAGE_KEY = 'aosc-v4';
 const DEFAULT_BOOKING =
   (typeof document !== 'undefined' && document.body && document.body.dataset.bookingUrl) ||
   'https://cal.com/dexevel/15min';
@@ -32,30 +31,35 @@ function loadState() {
 function saveState(state) { try { sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {} }
 function clearState() { try { sessionStorage.removeItem(STORAGE_KEY); } catch {} }
 
-/** Keep wizard navigation anchored to the assessment, not the document top. */
 function scrollToAssessmentRoot(root, behavior = 'smooth') {
   if (!root || typeof root.scrollIntoView !== 'function') return;
   root.scrollIntoView({ behavior, block: 'start' });
 }
 
-/* ── Ticker (v2 §2.1) — partial leak from current answers ── */
-function updateTicker(answers) {
+function updateTicker(answers, active) {
   const ticker = document.getElementById('leak-ticker');
   if (!ticker) return;
-  if (!answers.industry) { ticker.hidden = true; return; }
+  if (!active || !answers.industry) {
+    ticker.hidden = true;
+    return;
+  }
 
-  // Compute a daily leak estimate from whatever answers we have so far
   const leak = calculateRevenueLeak(resolveNumericAnswers(answers));
   const perDay = Math.round((leak.totalAnnualLeak || 0) / 365);
+  const perHour = Math.max(1, Math.round((leak.totalAnnualLeak || 0) / (365 * 24)));
   const openedAt = Number(ticker.dataset.openedAt || Date.now());
   if (!ticker.dataset.openedAt) ticker.dataset.openedAt = String(openedAt);
   const minsOpen = Math.max(1, Math.round((Date.now() - openedAt) / 60000));
-  const since = Math.round(perDay * minsOpen / (60 * 24));
+  const since = Math.round((perDay * minsOpen) / (60 * 24));
 
   const money = (n) => formatMoney(n, leak.currency, leak.locale);
-  ticker.querySelector('[data-ticker-day]').textContent = `${money(perDay)}`;
-  ticker.querySelector('[data-ticker-since]').textContent = `${money(since)}`;
-  ticker.querySelector('[data-ticker-mins]').textContent = `${minsOpen}`;
+  ticker.querySelector('[data-ticker-day]').textContent = money(perDay);
+  const sinceEl = ticker.querySelector('[data-ticker-since-wrap]');
+  if (sinceEl) {
+    sinceEl.textContent = since >= 1
+      ? `${money(since)} since you opened this ${minsOpen} min ago`
+      : `~${money(perHour)}/hr while handoffs stay manual`;
+  }
   ticker.hidden = false;
 }
 
@@ -63,38 +67,41 @@ function createApp(root) {
   const steps = totalSteps();
   const preset = readPresetIndustry();
 
-  // v3 §2.1: parse URL params on init
-  const urlResult = typeof window !== 'undefined' && window.location
-    ? parseUrlParams(window.location.search)
-    : { answers: {}, autoGenerate: false, hasParams: false };
+  const urlResult =
+    typeof window !== 'undefined' && window.location
+      ? parseUrlParams(window.location.search)
+      : { answers: {}, autoGenerate: false, hasParams: false };
 
   let state = loadState() || {
     step: 1,
     phase: 'wizard',
-    answers: preset ? { industry: preset } : {},
+    answers: { industry: preset || 'property', region: 'uk' },
     errors: {},
     report: null,
     prefilled: false,
+    tickerActive: false,
   };
 
-  // Merge URL params into answers
   if (urlResult.hasParams) {
     state.answers = { ...state.answers, ...urlResult.answers };
     state.prefilled = true;
+    state.tickerActive = true;
   }
   if (preset) state.answers.industry = preset;
 
-  // v3 §2.1: if auto=1 and enough answers, fill defaults and jump to report
   if (urlResult.autoGenerate && canAutoGenerate(urlResult.answers)) {
-    const ind = urlResult.answers.industry || 'general';
+    const ind = urlResult.answers.industry || 'property';
     const defaults = industryDefaults(ind);
     state.answers = { ...defaults, ...urlResult.answers };
     state.phase = 'scanning';
     state.report = null;
+    state.prefilled = true;
+    state.tickerActive = true;
   }
 
   function setAnswers(key, value) {
     state.answers = { ...state.answers, [key]: value };
+    state.tickerActive = true;
     if (state.errors[key]) {
       const next = { ...state.errors };
       delete next[key];
@@ -104,7 +111,7 @@ function createApp(root) {
       if (err) err.remove();
     }
     saveState(state);
-    updateTicker(state.answers);
+    updateTicker(state.answers, state.tickerActive);
   }
 
   function go(step) {
@@ -113,6 +120,15 @@ function createApp(root) {
     saveState(state);
     render();
     root.focus({ preventScroll: true });
+    scrollToAssessmentRoot(root);
+  }
+
+  function editAnswers() {
+    state.phase = 'wizard';
+    state.step = 1;
+    state.errors = {};
+    saveState(state);
+    render();
     scrollToAssessmentRoot(root);
   }
 
@@ -126,6 +142,7 @@ function createApp(root) {
       return;
     }
     state.errors = {};
+    state.tickerActive = true;
     if (state.step >= steps) { finish(); return; }
     go(state.step + 1);
   }
@@ -144,13 +161,18 @@ function createApp(root) {
       state.phase = 'results';
       saveState(state);
       render();
+      updateTicker(state.answers, true);
       scrollToAssessmentRoot(root);
-    }, 900);
+    }, 650);
   }
 
   function restart() {
     clearState();
-    const baseAnswers = preset ? { industry: preset } : (urlResult.hasParams ? urlResult.answers : {});
+    const baseAnswers = preset
+      ? { industry: preset, region: 'uk' }
+      : urlResult.hasParams
+        ? { industry: 'property', region: 'uk', ...urlResult.answers }
+        : { industry: 'property', region: 'uk' };
     state = {
       step: 1,
       phase: 'wizard',
@@ -158,16 +180,28 @@ function createApp(root) {
       errors: {},
       report: null,
       prefilled: urlResult.hasParams,
+      tickerActive: false,
     };
+    updateTicker(state.answers, false);
     render();
     scrollToAssessmentRoot(root);
   }
 
   function render() {
     clear(root);
-    if (state.phase === 'scanning') { root.append(renderScanState()); return; }
+    if (state.phase === 'scanning') {
+      root.append(renderScanState());
+      return;
+    }
     if (state.phase === 'results' && state.report) {
-      root.append(renderReport(state.report, { bookingUrl: DEFAULT_BOOKING, answers: state.answers }));
+      root.append(
+        renderReport(state.report, {
+          bookingUrl: DEFAULT_BOOKING,
+          answers: state.answers,
+          prefilled: state.prefilled,
+          onEditAnswers: editAnswers,
+        })
+      );
       return;
     }
     root.append(renderWizard());
@@ -177,12 +211,18 @@ function createApp(root) {
     const shell = el('div', { className: 'assessment-shell' });
     const meta = STEP_META[state.step - 1];
 
-    shell.append(renderProgress({ current: state.step, total: steps, label: `Step ${state.step} of ${steps} · ${meta?.title || ''}` }));
+    shell.append(
+      renderProgress({
+        current: state.step,
+        total: steps,
+        label: `Step ${state.step} of ${steps} · ${meta?.title || ''}`,
+      })
+    );
 
-    const card = el('div', { className: 'card', style: { marginTop: '1.25rem' } });
+    const card = el('div', { className: 'card' });
     card.append(
       el('h2', { className: 'wizard-step-title', text: meta?.title || 'Questions' }),
-      el('p', { className: 'muted', text: meta?.description || '', style: { marginBottom: '1.5rem' } }),
+      el('p', { className: 'wizard-step-desc', text: meta?.description || '' })
     );
 
     let questions = getQuestionsForStep(state.step);
@@ -195,13 +235,24 @@ function createApp(root) {
     }
 
     for (const q of questions) {
-      card.append(renderQuestion(q, state.answers[q.key], setAnswers, state.errors[q.key]));
+      card.append(renderQuestion(q, state.answers[q.key], setAnswers, state.errors[q.key], state.answers));
     }
 
     const nav = el('div', { className: 'assessment-nav' });
     nav.append(
-      el('button', { type: 'button', className: 'btn btn-ghost', text: 'Back', disabled: state.step === 1, onClick: back }),
-      el('button', { type: 'button', className: 'btn btn-primary', text: state.step === steps ? 'See my report' : 'Continue', onClick: next }),
+      el('button', {
+        type: 'button',
+        className: 'btn btn--card',
+        text: 'Back',
+        disabled: state.step === 1,
+        onClick: back,
+      }),
+      el('button', {
+        type: 'button',
+        className: 'btn btn--ink',
+        text: state.step === steps ? 'See my report' : 'Continue',
+        onClick: next,
+      })
     );
     card.append(nav);
     shell.append(card);
@@ -212,7 +263,6 @@ function createApp(root) {
 
   return {
     start() {
-      // If auto-generate was requested, go straight to scanning→report
       if (urlResult.autoGenerate && canAutoGenerate(urlResult.answers)) {
         state.phase = 'scanning';
         render();
@@ -221,12 +271,13 @@ function createApp(root) {
           state.phase = 'results';
           saveState(state);
           render();
+          updateTicker(state.answers, true);
           scrollToAssessmentRoot(root);
-        }, 900);
+        }, 650);
       } else {
         render();
+        updateTicker(state.answers, state.tickerActive);
       }
-      updateTicker(state.answers);
     },
     restart,
     getState: () => ({ ...state }),
@@ -256,13 +307,11 @@ function main() {
     app.start();
   }
 
-  // Recall protection: re-render ticker each minute while on the quiz
   if (typeof window !== 'undefined') {
     setInterval(() => {
-      const quiz = document.getElementById('quiz');
-      if (quiz && !quiz.hidden) {
-        const state = loadState();
-        if (state && state.answers) updateTicker(state.answers);
+      const state = loadState();
+      if (state && state.answers && state.tickerActive) {
+        updateTicker(state.answers, true);
       }
     }, 60000);
   }

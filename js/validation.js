@@ -1,29 +1,36 @@
 /**
- * Input validation for assessment answers.
+ * Input validation for assessment answers (supports single and multi-select questions).
  */
 
 import { QUESTIONS, getQuestionByKey } from './data/questions.js';
 
-/**
- * @param {string} key
- * @param {unknown} value
- * @returns {{ valid: boolean, error?: string }}
- */
 export function validateField(key, value) {
   const q = getQuestionByKey(key);
   if (!q) return { valid: false, error: `Unknown field: ${key}` };
 
-  if (q.required && (value === undefined || value === null || value === '')) {
+  const isEmpty =
+    value === undefined ||
+    value === null ||
+    value === '' ||
+    (Array.isArray(value) && value.length === 0);
+
+  if (q.required && isEmpty) {
     return { valid: false, error: `${q.label} is required` };
   }
 
-  if (value === undefined || value === null || value === '') {
+  if (isEmpty) {
     return { valid: true };
   }
 
+  const allowed = (q.options || []).map((o) => o.value);
+
   if (q.type === 'single') {
-    const allowed = (q.options || []).map((o) => o.value);
     if (!allowed.includes(value)) {
+      return { valid: false, error: `Invalid option for ${q.label}` };
+    }
+  } else if (q.type === 'multi') {
+    const items = Array.isArray(value) ? value : [value];
+    if (!items.every((v) => allowed.includes(v))) {
       return { valid: false, error: `Invalid option for ${q.label}` };
     }
   }
@@ -31,11 +38,6 @@ export function validateField(key, value) {
   return { valid: true };
 }
 
-/**
- * Validate a partial answers object (e.g. current step).
- * @param {Record<string, unknown>} answers
- * @param {string[]} keys
- */
 export function validateFields(answers, keys) {
   const errors = {};
   let ok = true;
@@ -49,10 +51,6 @@ export function validateFields(answers, keys) {
   return { valid: ok, errors };
 }
 
-/**
- * Questions applicable given answers (industry-conditional filtering).
- * @param {Record<string, unknown>} answers
- */
 export function applicableQuestions(answers = {}) {
   return QUESTIONS.filter((q) => {
     if (!q.industries) return true;
@@ -60,10 +58,6 @@ export function applicableQuestions(answers = {}) {
   });
 }
 
-/**
- * Validate every required question is answered.
- * @param {Record<string, unknown>} answers
- */
 export function validateAll(answers) {
   const keys = applicableQuestions(answers || {})
     .filter((q) => q.required)
@@ -71,11 +65,6 @@ export function validateAll(answers) {
   return validateFields(answers || {}, keys);
 }
 
-/**
- * Validate one wizard step.
- * @param {number} step
- * @param {Record<string, unknown>} answers
- */
 export function validateStep(step, answers) {
   const keys = applicableQuestions(answers || {})
     .filter((q) => q.step === step)

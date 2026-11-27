@@ -1,6 +1,6 @@
 /**
- * Full diagnostic report — ties scoring, leak, recommendations, workflow, roadmap,
- * plus industry insight packs, free-fix template, and narrative callouts.
+ * Full diagnostic report (v4): ties scoring, leak, recommendations, workflow,
+ * roadmap, regional insight packs, copy-paste templates, and narrative callouts.
  */
 
 import { scoreAnswers } from './scoring.js';
@@ -15,35 +15,32 @@ import {
   reportLevelInsights,
 } from './data/insights.js';
 import { resolveNumericAnswers } from './data/questions.js';
-import { pickFreeFix } from './data/free-fixes.js';
+import { pickFreeFix, getFreeFixesForIndustry } from './data/free-fixes.js';
 
 const LEAD_SOURCE_NARRATIVE = {
   referrals:
-    'Your pipeline runs on referrals — which makes your missing referral system (leak category) your biggest untapped channel when it is under-built.',
+    'Your growth leans on referrals, which makes a consistent post-milestone ask your lowest-cost untapped channel.',
   paid:
-    "You're paying for every lead. Slow response on a paid lead is burning cash twice — once for the click, once for the lost deal.",
+    'You are paying for every lead. Slow response on a paid lead burns cash twice: once for the click, once for the lost instruction.',
   outbound:
-    "Outbound leads are expensive in time. Every one that goes cold is prospecting hours you don't get back.",
+    'Outbound leads cost senior hours. Every enquiry that goes cold is prospecting time you do not get back.',
   inbound:
-    'Inbound leads have intent. Letting them sit is the most expensive leak you have.',
+    'Inbound enquiries arrive with active intent. Letting them sit in a shared inbox is the costliest leak on the desk.',
   partners:
-    'With leads coming from partners and boards, consistent follow-up is the first thing that breaks — and the first thing a system fixes.',
+    'With enquiries arriving from portals and partners, consistent follow-up is the first thing that slips during busy weeks.',
   mixed:
-    'With leads coming from multiple sources, consistent follow-up is the first thing that breaks — and the first thing a system fixes.',
+    'With enquiries coming from multiple channels, handoffs break first between inbox, phone, and spreadsheets.',
 };
 
 const WAND_LABELS = {
   leads: 'not enough quality leads',
   speed: 'slow response / missed enquiries',
-  followup: 'inconsistent follow-up',
-  conversion: "leads that don't convert",
-  ops: 'ops / admin overload',
-  retention: 'weak retention / referrals',
+  followup: 'inconsistent follow-up and stalled approvals',
+  conversion: 'stalled conversions and onboarding',
+  ops: 'cert chasing, repairs, and admin overload',
+  retention: 'owner reporting, retention, and referrals',
 };
 
-/**
- * @param {Record<string, unknown>} rawAnswers
- */
 export function generateReport(rawAnswers) {
   const answers = resolveNumericAnswers(rawAnswers || {});
   const industry = getIndustry(answers.industry || 'general');
@@ -55,17 +52,14 @@ export function generateReport(rawAnswers) {
 
   const ctx = { scoring, leak, recommendations };
 
-  // Industry insights (vault research stats)
   const insights = getInsightsFor(industry.id, answers, ctx);
   const reportAlerts = reportLevelInsights(industry.id, answers, ctx);
 
-  // Attach per-automation insight so UI can show the "why it matters" stat
   const enrichedRecommendations = recommendations.map((rec) => ({
     ...rec,
     insight: insightForAutomation(industry.id, rec.id, answers, ctx),
   }));
 
-  // Attach per-leak-category insight stats + weekly framing
   const leakCategories = leak.categories.map((cat) => ({
     ...cat,
     insights: insightsForLeakCategory(industry.id, cat.id, answers, ctx),
@@ -73,9 +67,10 @@ export function generateReport(rawAnswers) {
 
   const topLeak = leakCategories[0] || null;
   const freeFix = pickFreeFix(industry.id, topLeak?.id);
+  const freeFixes = getFreeFixesForIndustry(industry.id);
 
   const topNames = recommendations.slice(0, 5).map((r) => r.name);
-  const headline = buildHeadline(scoring, leak, recommendations.length);
+  const headline = buildHeadline(scoring, leak, recommendations.length, industry.id);
   const narratives = buildNarratives(answers, leak, topLeak);
 
   return {
@@ -91,6 +86,7 @@ export function generateReport(rawAnswers) {
     insights,
     reportAlerts,
     freeFix,
+    freeFixes,
     narratives,
     topLeak,
     currency: leak.currency,
@@ -104,6 +100,7 @@ export function generateReport(rawAnswers) {
       recoverableAnnual: leak.recoverableAnnual,
       recoverableWeekly: leak.recoverableWeekly,
       hoursSavedPotential: leak.hoursSavedPotential,
+      managedDoors: leak.managedDoors || 0,
       topAutomations: topNames,
       automationCount: recommendations.length,
       topLeakLabel: topLeak?.label || '',
@@ -114,16 +111,17 @@ export function generateReport(rawAnswers) {
   };
 }
 
-function buildHeadline(scoring, leak, count) {
+function buildHeadline(scoring, leak, count, industryId) {
   const maturity = scoring.maturityScore;
+  const noun = industryId === 'property' ? 'priority operational workflows' : 'high-impact automation opportunities';
   return {
-    maturityLine: `Automation Maturity: ${maturity}/100 (${scoring.bandLabel})`,
+    maturityLine: `Operations Maturity: ${maturity}/100 (${scoring.bandLabel})`,
     leakLine: `Estimated recoverable leakage: ${formatMoney(
       leak.recoverableAnnual,
       leak.currency,
       leak.locale
     )}/year`,
-    opportunityLine: `We found ${count} high-impact automation opportunities`,
+    opportunityLine: `We found ${count} ${noun} built to sit inside your existing accounts`,
   };
 }
 
@@ -135,7 +133,7 @@ function buildNarratives(answers, leak, topLeak) {
     out.push({
       id: 'lead-source',
       severity: 'info',
-      title: 'Lead source reality check',
+      title: 'Enquiry source check',
       body: sourceLine,
     });
   }
@@ -145,7 +143,7 @@ function buildNarratives(answers, leak, topLeak) {
       id: 'conversion-unsure',
       severity: 'warning',
       title: 'Conversion rate is a blind spot',
-      body: "You weren't sure of your lead-to-customer conversion rate. That's normal — and it's the first thing a proper system makes visible.",
+      body: 'You were not sure of your conversion rate. That is common, and it is the first figure a clean tracking layer makes visible.',
     });
   }
 
@@ -154,8 +152,8 @@ function buildNarratives(answers, leak, topLeak) {
     out.push({
       id: 'wand-fix',
       severity: 'info',
-      title: 'What you’d fund first',
-      body: `You said you’d wave a wand at ${label}. That’s the conversation starter on a discovery call — pain and budget rarely sit on the same row.`,
+      title: 'First handoff to fix',
+      body: `You picked ${label} as the first 30-day priority. Starting with one concrete workflow beats a six-month overhaul.`,
     });
   }
 
@@ -163,12 +161,11 @@ function buildNarratives(answers, leak, topLeak) {
     out.push({
       id: 'top-leak-stake',
       severity: 'critical',
-      title: 'Biggest leak on the table',
-      body: `${topLeak.label} is your largest modelled gap at the moment.`,
+      title: 'Biggest modelled leak',
+      body: `${topLeak.label} is your largest modelled operational drain right now.`,
     });
   }
 
-  // Keep anchors available as structured narrative helpers
   return {
     callouts: out,
     anchors: leak.anchors || [],

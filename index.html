@@ -3,91 +3,115 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Automation Opportunity Scanner — deXevel</title>
-  <meta name="description" content="A 3-minute scan that puts a euro figure on the revenue your business leaks to manual process. Solar, recruitment, and agency-specific. No email wall." />
+  <title>Operations Leak Scanner | deXevel</title>
+  <meta name="description" content="Free 3-minute operations leak scan for property management and letting agencies across the UK, Australia, Ireland, and New Zealand. Find which compliance, repair, or admin handoff is draining your week. No signup." />
+  <link rel="icon" type="image/svg+xml" href="./assets/favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@300..900&family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" />
   <link rel="stylesheet" href="./tokens.css" />
   <link rel="stylesheet" href="./app.css" />
 </head>
-<body data-booking-url="https://cal.com/dexevel/15min">
-  <!-- Animated grid background (deXevel.com DNA) -->
-  <div class="grid-background">
-    <div class="grid-background__grid"></div>
-    <div class="grid-background__fade"></div>
-  </div>
+<body data-booking-url="https://cal.com/dexevel/15min" data-web3forms-key="">
+  <a class="skip" href="#quiz">Skip to scanner</a>
 
-  <!-- Live cost-of-inaction ticker (v2 §2.1) — sticky sub-header -->
+  <header class="site-header">
+    <nav class="site-nav" aria-label="Primary">
+      <a class="wordmark" href="#top" aria-label="deXevel home">
+        <span>de</span><svg class="brand-x" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M 7.56,18.81 L 23.7,18.81 L 40.15,38.52 L 61.93,12.74 L 49.78,4 L 91.26,4 L 88.3,9.33 L 54.22,50.22 L 92.44,96 L 68.74,96 L 40.15,61.93 L 24.59,80.59 L 7.56,80.59 L 7.56,72.89 L 26.96,50.22 L 7.56,27.26 Z" /></svg><span>evel</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-link nav-link--hide-sm" href="https://cal.com/dexevel/15min" target="_blank" rel="noopener noreferrer">15-min walkthrough</a>
+        <a class="btn btn--ink btn--sm" href="#quiz" data-scroll-to-assessment>Start free scan</a>
+      </div>
+    </nav>
+  </header>
+
   <div id="leak-ticker" class="ticker" hidden aria-live="polite">
-    <span class="ticker__label">Leaking now</span>
-    <span class="ticker__day"><span data-ticker-day>€0</span><span class="ticker__unit">/day</span></span>
-    <span class="ticker__since"><span data-ticker-since>€0</span> since you opened this <span data-ticker-mins>1</span> min ago</span>
-    <span class="ticker__dir" aria-hidden="true">▼</span>
-  </div>
-
-  <!-- Nav: N5 floating pill (design.md) -->
-  <nav class="nav" aria-label="Primary">
-    <div class="nav__pill">
-      <a class="wordmark" href="#top">deXevel</a>
-      <a class="nav__cta" href="#scan">Start scan</a>
+    <div class="ticker__inner">
+      <span class="ticker__label">Estimated bleed</span>
+      <span class="ticker__day"><span data-ticker-day>£0</span><span class="ticker__unit">/day</span></span>
+      <span class="ticker__since" data-ticker-since-wrap></span>
+      <span class="ticker__flag" aria-hidden="true">LIVE</span>
     </div>
-  </nav>
+  </div>
 
   <main id="top">
-    <!-- Hero: Workbench family (design.md) -->
-    <header class="hero" id="scan">
-      <p class="hero__eyebrow">Interactive diagnostic · 3 minutes · no email wall</p>
-      <h1 class="hero__display">Your automation gap,<br />in euros — not adjectives.</h1>
-      <p class="hero__lede">Eight questions. A live number that ticks up while you answer. A report that quotes <em>your</em> vertical's own damning research back at you. Then a 15-minute call.</p>
-      <a class="btn btn--primary btn--lg" href="#quiz" data-scroll-to-assessment>Run the scan</a>
-      <p class="hero__reassure">Client-side, £0 cost, no AI inside the tool. The numbers are a directional model from your own inputs.</p>
-    </header>
+    <section class="hero" id="scan" aria-labelledby="hero-heading">
+      <div class="hero__grid">
+        <div class="hero__copy">
+          <p class="hero__eyebrow">
+            <svg class="hero__eyebrow-mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M 7.56,18.81 L 23.7,18.81 L 40.15,38.52 L 61.93,12.74 L 49.78,4 L 91.26,4 L 88.3,9.33 L 54.22,50.22 L 92.44,96 L 68.74,96 L 40.15,61.93 L 24.59,80.59 L 7.56,80.59 L 7.56,72.89 L 26.96,50.22 L 7.56,27.26 Z" /></svg>
+            <span>FREE · 3 MIN · NO SIGNUP</span>
+          </p>
+          <h1 class="hero__display" id="hero-heading">Find the handoff draining your week.</h1>
+          <p class="hero__lede">Answer 8 quick questions about how compliance certs, off-portal repairs, stalled landlord quotes, and daily admin move through your office. Get a directional leak report and copy-paste templates right in your browser.</p>
+          <div class="hero__actions">
+            <a class="btn btn--ink btn--lg" href="#quiz" data-scroll-to-assessment>Run the free scan</a>
+            <a class="btn btn--card btn--lg" href="https://cal.com/dexevel/15min" target="_blank" rel="noopener noreferrer">Book a 15-minute walkthrough</a>
+          </div>
+          <p class="hero__reassure">Runs in your browser with no signup and no AI scraping. Built for property management and letting agencies in the UK, Australia, Ireland, and New Zealand, plus recruitment, marketing, and service teams.</p>
+        </div>
 
-    <!-- Questionnaire (8 steps) -->
-    <section class="quiz" id="quiz" aria-label="Automation scan">
-      <div class="quiz__ticker-spacer"></div>
-      <div id="app" class="step" tabindex="-1"></div>
-      <p id="step-flash" class="step__flash" hidden></p>
+        <aside class="hero__stage" aria-label="Sample operations leak scan overview">
+          <div class="scan-sheet">
+            <div class="scan-sheet__head">
+              <div>
+                <p class="scan-sheet__title">Operations leak scan</p>
+                <p class="scan-sheet__sub">8 steps, report and printable PDF at the end</p>
+              </div>
+              <svg class="scan-sheet__mark" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M 7.56,18.81 L 23.7,18.81 L 40.15,38.52 L 61.93,12.74 L 49.78,4 L 91.26,4 L 88.3,9.33 L 54.22,50.22 L 92.44,96 L 68.74,96 L 40.15,61.93 L 24.59,80.59 L 7.56,80.59 L 7.56,72.89 L 26.96,50.22 L 7.56,27.26 Z" /></svg>
+            </div>
+            <div class="scan-sheet__rows">
+              <div class="scan-sheet__row">
+                <div>
+                  <p class="scan-sheet__lab">ENQUIRY_REPLY</p>
+                  <p class="scan-sheet__val">How fast a landlord or tenant gets an answer</p>
+                </div>
+                <span class="scan-sheet__st">CHECK</span>
+              </div>
+              <div class="scan-sheet__row">
+                <div>
+                  <p class="scan-sheet__lab">CERTS_AND_ADMIN</p>
+                  <p class="scan-sheet__val">Where safety cert chasing happens by hand</p>
+                </div>
+                <span class="scan-sheet__st">CHECK</span>
+              </div>
+              <div class="scan-sheet__row">
+                <div>
+                  <p class="scan-sheet__lab">QUOTES_AND_CASH</p>
+                  <p class="scan-sheet__val">What sits waiting for landlord sign-off</p>
+                </div>
+                <span class="scan-sheet__st">CHECK</span>
+              </div>
+            </div>
+            <div class="scan-sheet__foot">
+              <span>Free. Nothing leaves your browser.</span>
+              <span class="coral-stamp">Free scan</span>
+            </div>
+          </div>
+          <div class="scan-slip">
+            <strong>No software rip-out</strong>
+            <span>Plugs in beside Alto, Reapit, Fixflo, PropertyMe, Console Cloud, and Property Tree. You keep the keys.</span>
+          </div>
+        </aside>
+      </div>
     </section>
 
-    <!-- Report (rendered by ui.js) -->
-    <section class="report-wrap" id="report-wrap" hidden aria-label="Your report"></section>
-
-    <!-- Climax CTA (v2 §2.4, upgraded v3) -->
-    <section class="cta" id="cta" hidden>
-      <div class="cta__inner">
-        <h2 class="cta__head">This delta is what 15 minutes gets you.</h2>
-        <div id="cta-specific" class="cta__specific" hidden></div>
-        <div class="cta__actions">
-          <a class="btn btn--primary btn--lg" id="btn-cal" href="https://cal.com/dexevel/15min">Book the free audit call</a>
-        </div>
-        <p class="cta__value">Free 15-minute audit call — worth £1000.</p>
-
-        <!-- Soft PDF gate (Web3Forms) -->
-        <form class="gate" id="lead-gate" hidden>
-          <p class="gate__title">Get the PDF version</p>
-          <div class="gate__fields">
-            <label class="gate__field">Name<input class="field" name="name" type="text" autocomplete="name" placeholder="Your name" /></label>
-            <label class="gate__field">Company<input class="field" name="company" type="text" autocomplete="organization" placeholder="Company" /></label>
-            <label class="gate__field gate__field--email">Email<input class="field" name="email" type="email" autocomplete="email" placeholder="you@company.com" required /></label>
-          </div>
-          <button class="btn btn--primary" type="submit">Email my PDF</button>
-          <p class="gate__msg" data-gate-msg hidden></p>
-        </form>
-
-        <div id="pdf-reveal" class="pdf-reveal" hidden></div>
-      </div>
+    <section class="quiz" id="quiz" aria-label="Operations leak scanner">
+      <div id="app" class="step" tabindex="-1"></div>
     </section>
   </main>
 
-  <!-- Footer: Ft2 inline single line (design.md) -->
   <footer class="footer">
-    <p class="footer__statement">Don't optimise the leak. Close it.</p>
+    <p class="footer__statement">Fix the handoff before hiring another seat.</p>
     <div class="footer__meta">
-      <span class="wordmark wordmark--sm">deXevel</span>
+      <span class="wordmark wordmark--sm" aria-label="deXevel">
+        <span>de</span><svg class="brand-x" viewBox="0 0 100 100" aria-hidden="true"><path fill="currentColor" d="M 7.56,18.81 L 23.7,18.81 L 40.15,38.52 L 61.93,12.74 L 49.78,4 L 91.26,4 L 88.3,9.33 L 54.22,50.22 L 92.44,96 L 68.74,96 L 40.15,61.93 L 24.59,80.59 L 7.56,80.59 L 7.56,72.89 L 26.96,50.22 L 7.56,27.26 Z" /></svg><span>evel</span>
+      </span>
+      <a class="footer__link" href="https://cal.com/dexevel/15min" target="_blank" rel="noopener noreferrer">Book a 15-minute walkthrough</a>
       <a class="footer__link" href="https://www.dexevel.com/contact-us">Contact</a>
-      <span class="footer__copy">2026 · Automation diagnostics, not advice.</span>
+      <span class="footer__copy">2026 · Directional operations diagnostic, not legal or financial advice.</span>
     </div>
   </footer>
 

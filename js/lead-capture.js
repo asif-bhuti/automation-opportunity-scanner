@@ -3,7 +3,7 @@
  * Posts to Web3Forms free tier (250/mo). Never blocks PDF generation.
  *
  * Set window.ILM_WEB3FORMS_KEY or <body data-web3forms-key="..."> to enable.
- * Without a key, still downloads the PDF and logs a console warning.
+ * Without a key, still downloads the PDF cleanly.
  */
 
 const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
@@ -18,10 +18,6 @@ export function getWeb3FormsKey() {
   return '';
 }
 
-/**
- * Validate gate fields.
- * @param {{ name?: string, company?: string, email?: string }} fields
- */
 export function validateLeadGate(fields = {}) {
   const errors = {};
   const name = String(fields.name || '').trim();
@@ -36,21 +32,23 @@ export function validateLeadGate(fields = {}) {
   return { valid: Object.keys(errors).length === 0, errors, values: { name, company, email } };
 }
 
-/**
- * Build submission payload from report + gate fields.
- */
 export function buildLeadPayload(report, fields, accessKey) {
   const s = report?.summary || {};
   const top = report?.topLeak || report?.leak?.categories?.[0] || {};
+  const software = Array.isArray(report?.answers?.propertySoftware)
+    ? report.answers.propertySoftware.join(', ')
+    : '';
   return {
     access_key: accessKey,
-    subject: `Scanner lead: ${fields.company} — ${s.topLeakLabel || top.label || 'report'}`,
-    from_name: 'deXevel Automation Scanner',
+    subject: `Scanner lead: ${fields.company} - ${s.topLeakLabel || top.label || 'report'}`,
+    from_name: 'deXevel Operations Leak Scanner',
     name: fields.name,
     company: fields.company,
     email: fields.email,
     industry: report?.industry?.id || report?.answers?.industry || '',
     region: report?.answers?.region || report?.leak?.region || '',
+    managed_doors: report?.answers?.managedDoors || '',
+    property_software: software,
     maturity_score: s.maturityScore ?? '',
     top_leak: s.topLeakLabel || top.label || '',
     top_leak_annual: s.topLeakAnnual ?? top.annual ?? '',
@@ -66,10 +64,6 @@ export function buildLeadPayload(report, fields, accessKey) {
   };
 }
 
-/**
- * Fire-and-forget submit. Resolves even on network failure so PDF is never blocked.
- * @returns {Promise<{ ok: boolean, skipped?: boolean, status?: number, error?: string }>}
- */
 export async function submitLeadCapture(report, fields) {
   const key = getWeb3FormsKey();
   if (!key) {

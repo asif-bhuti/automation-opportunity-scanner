@@ -1,9 +1,14 @@
 /**
- * Automation Maturity scoring (0–100).
+ * Automation Maturity scoring (0 to 100).
  * Higher score = more mature (fewer gaps). Opportunity score = 100 - maturity.
  */
 
 import { resolveNumericAnswers } from './data/questions.js';
+
+function hasShadowSpreadsheetOnly(a) {
+  const sw = Array.isArray(a?.propertySoftware) ? a.propertySoftware : [];
+  return a.industry === 'property' && sw.includes('spreadsheets-m365') && a.crm !== 'full';
+}
 
 /** Weight contributions that add OPPORTUNITY points (gaps). */
 const GAP_RULES = [
@@ -15,7 +20,7 @@ const GAP_RULES = [
   {
     id: 'spreadsheet-crm',
     points: 12,
-    test: (a) => a.crm === 'spreadsheet',
+    test: (a) => a.crm === 'spreadsheet' || (a.crm !== 'none' && hasShadowSpreadsheetOnly(a)),
   },
   {
     id: 'basic-crm-only',
@@ -112,18 +117,6 @@ const GAP_RULES = [
 
 const MAX_RAW = GAP_RULES.reduce((s, r) => s + r.points, 0);
 
-/**
- * @param {Record<string, unknown>} rawAnswers
- * @returns {{
- *   maturityScore: number,
- *   opportunityScore: number,
- *   band: string,
- *   bandLabel: string,
- *   gaps: Array<{id: string, points: number}>,
- *   maxRaw: number,
- *   rawOpportunity: number
- * }}
- */
 export function scoreAnswers(rawAnswers) {
   const answers = resolveNumericAnswers(rawAnswers || {});
   const gaps = [];
@@ -136,7 +129,6 @@ export function scoreAnswers(rawAnswers) {
     }
   }
 
-  // Normalize opportunity to 0–100, maturity = inverse.
   const opportunityScore = Math.min(
     100,
     Math.round((rawOpportunity / MAX_RAW) * 100)
@@ -162,6 +154,5 @@ export function maturityBand(score) {
   return { id: 'manual', label: 'Mostly Manual' };
 }
 
-/** Exported for tests */
 export const __GAP_RULES = GAP_RULES;
 export const __MAX_RAW = MAX_RAW;

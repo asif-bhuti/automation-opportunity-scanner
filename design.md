@@ -1,100 +1,28 @@
-# Design — deXevel Automation Opportunity Scanner
+# Design: deXevel Operations Leak Scanner (v4)
 
-A locked design system for this app. Every page redesign reads this file before
-emitting code. Do not regenerate per page — extend or amend this file when the
-system needs to grow.
+Locked to **deXevel Strategic Modernism (Coral Stationery)** from `D:\deXevel\projects\dexevel-strategic-modernism\design.md` and `tokens.css`.
 
-/* Hallmark · genre: modern-minimal · macrostructure: Workbench · design-system: design.md · studied-DNA: authkit structure · designed-as-app */
+## System
+- Genre: modern-minimal stationery workbench
+- Theme: Strategic Modernism Coral (Travertine light + Espresso dark controls)
+- Axes: warm serif display (`Fraunces`) + humanist sans (`Plus Jakarta Sans`) + tabular mono (`JetBrains Mono`)
+- Surface invariant: zero pure white (`#FFFFFF`), zero retired dark teal (`#00CAB1`)
 
-## Genre
+## Palette Roles
+- Desk surface: `#F0EBE7` (`--color-desk`) with subtle felt texture (`assets/felt.svg`)
+- Paper surfaces: `#F8F4F1` (`--color-paper`) and `#F1ECE8` (`--color-paper-2`)
+- Cotton card stock: `#FDFBF8` (`--color-cotton`) with cotton texture (`assets/cotton.svg`), `--edge-stock`, and `--cast-stock`
+- Charcoal ink: `#1D1614` (`--color-ink`) and Muted `#615955` (`--color-muted`)
+- Espresso board: `#1F1917` (`--color-board`) with warm bone type `#F7F3EE` (`--color-board-type`)
+- Pressed Coral: `#BA4A34` (`--color-paid`) reserved strictly for the `deXevel` angled-tick `X` mark, settled/flagged stamps, focus outlines, and bottleneck flags
 
-modern-minimal (dark technical tool)
+## Typography Discipline
+- `Fraunces` (600/700): display headlines, section titles, card titles, italic stamp accents
+- `Plus Jakarta Sans` (300/400/500/600/700): body prose, UI controls, form labels, and the `deXevel` wordmark (`"de"` and `"evel"` at Light weight `300` paired with the Pressed Coral `X` mark)
+- `JetBrains Mono` (400/500/600): live ticker figures, maturity scores, currency columns, step counters, mono tags
 
-## Macrostructure family
-
-- Marketing pages: **Workbench** — short claim + product surface (assessment + workflow canvas). Left-biased section heads. No eyebrow cascade.
-- App / diagnostic results: **Workbench continua** — denser UI, same tokens, function over enrichment.
-- Vertical pages: same Workbench family; pain points as asymmetric statement list (not equal 3-up cards).
-
-## Inspiration DNA (structure only)
-
-Source: https://www.authkit.com/ (public reference for structure restraint).
-
-Carry forward: product-in-frame hero, sparse nav, low chrome footers, restrained accent footprint, hairline rules, demo-led sections.
-
-Do **not** carry: light paper, login-card theatre, purple/indigo Accents from reference, flood decoration.
-
-## Theme
-
-Dark paper tinted toward brand teal. Single accent family (teal → core green). Accent footprint ≤ ~5% per viewport.
-
-Tokens live in `tokens.css` and are re-exported from `:root` in `assets/css/base.css`.
-
-- Paper · near-black with teal tint
-- Ink · off-white
-- Accent · deXevel teal `#00cab1` / `--color-primary`
-- Core signal · `#0fdb7e` / `--color-core` (success / core workflow steps only)
-- Focus · primary hairline ring
-
-## Typography
-
-- Display: **Space Grotesk** 600–700, tracking tight (−0.03em to −0.055em), `font-style: normal` always
-- Body: **IBM Plex Sans** 400–500
-- Mono / labels / metrics: **IBM Plex Mono** 500–600
-- No Inter as the design face. No italic headers.
-
-## Spacing
-
-4-point named scale via `--space-*` tokens. Pages use named tokens, never ad-hoc hex spacing inline where avoidable.
-
-## Motion
-
-- Easings: `--ease-out` only for UI state
-- Decorative infinite animations: **off** (no border sweep, no CTA shimmer, no card sheen)
-- Reveals: none on marketing; optional opacity on assessment step change
-- Reduced-motion: opacity ≤ 150ms, animations cancelled
-
-## Microinteractions stance
-
-- Silent success preferred
-- Hover: border / surface only — no `translateY` card lifts, no glow blooms
-- Focus rings instant (`:focus-visible`)
-- Primary CTA: solid fill (brand gradient stopped — flat primary or two-stop only if both tokens)
-
-## CTA voice
-
-- Primary: solid `--color-primary`, dark ink, 8px radius (not pill floods), half-round only for compact nav chip
-- Secondary: transparent fill, strong border
-- Ghost: text + soft hover fill
-
-## Nav / Footer
-
-- Nav: **N9 edge-aligned** — logo left, few text links, one solid CTA right; sticky with hairline bottom; no broadsheet menu
-- Footer: **Ft2 inline single line** — wordmark/tag + scan links + copyright; no multi-column sitemap
-
-## What pages MUST share
-
-- deXevel wordmark + X mark asset
-- Accent colour + placement discipline
-- Display + body + mono fonts
-- CTA voice
-- Left-aligned section heads
-- Workflow node status colours (core / gap / enhance)
-
-## What pages MAY differ on
-
-- Hero product surface content (home = general flow showcase; verticals = industry language + packed checklist)
-- Pain / proof blocks content only
-- Assessment pre-selected industry on vertical routes
-
-## Per-page allowances
-
-- Marketing does **not** ship a demo workflow graph.
-- Report results do **not** mount the workflow system map (engine retained for future use).
-- No stock photography, no fake browser chrome, no invented metrics.
-
-## Exports
-
-### tokens.css
-
-See project root `tokens.css`.
+## Controls & Motion
+- Primary action (`.btn--ink` / `.btn--primary`): `--color-board` fill with `--color-board-type` text, `8px` radius, `48px` min-height
+- Secondary action (`.btn--card` / `.btn--ghost`): `--color-cotton` + `--tex-cotton` letterpress stock with `--edge-stock` and `--cast-stock`
+- Calm motion only: `transform` and `opacity` transitions (`120ms` / `220ms`), zero decorative shimmers, zero infinite grid animations, full `prefers-reduced-motion` support
+- Exported PDF reports (`js/pdf.js`) mirror the Espresso header, Pressed Coral accent line, Travertine callout strips, and Charcoal ink hierarchy
